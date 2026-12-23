@@ -162,6 +162,20 @@ FPGA开发板型号为Xilinx--Zynq7020--xc7z020clg400-2；
 
 ![](https://i-blog.csdnimg.cn/blog_migrate/beadc665726d4af67913ce74a2d2b18c.png)
 
+## OV5640及其配置
+输入视频采用廉价的OV5640摄像头模组，配置为MIPI模式，2 Lane，数据格式为RAW10，线速率为1000Mbps，视频分辨率为1280X720，一个时钟一个像素，OV5640需要SCCB总线配置才能运行，该总线等价于I2C总线，纯FPGA的工程调用AXI-GPIO模拟I2C；
+
+利用Vitis软件配置OV5640；Zynq的工程使用PS端自带的i2c片内外资源，利用Vitis软件配置OV5640，配置部分代码有C语言实现；
+
+具体参考Vitis程序；
+
+## MIPI-DPHY硬件权电阻方案
+使用Xilinx官方推荐的权电阻硬件方案将输入的差分MIPI对恢复HS和PL，原理图部分截图如下：
+
+![](https://i-blog.csdnimg.cn/blog_migrate/b76087882312338c5c3d90dc7dde8ba7.png)
+
+注意：权电阻方案只在低速率的MIPI模式下可用，高速率的MIPI请用专用芯片实现，比如MC20001，MC系列这种方案可以支持到2Gbps/Lane速率以上，只要FPGA的IO速率够用；
+
 ## MIPI-DPHY 模块
 关于MIPI D-PHY，网上介绍原理和概念的文章一大堆，在此不再重复，这里重点介绍用FPGA实现；
 
@@ -587,6 +601,18 @@ The advantages are as follows:
 The design block diagram is shown below:
 
 ![Pure-VHDL MIPI decoding design block diagram](./figures/fig_block_diagram_EN.png)
+
+## OV5640 and Its Configuration
+The input video uses a low-cost OV5640 camera module configured for MIPI mode, 2 lanes, RAW10 data format, 1000 Mbps lane rate, 1280x720 video resolution and one pixel per clock. The OV5640 requires configuration over the SCCB bus, which is equivalent to I2C; the pure-FPGA projects use AXI GPIO to emulate I2C;
+
+Vitis software configures the OV5640; the Zynq projects use the on-chip I2C peripheral of the PS, with the OV5640 configured by Vitis software, and part of the configuration code implemented in C;
+
+Refer to the Vitis application for details;
+
+## MIPI D-PHY Hardware Resistor-Network Solution
+The Xilinx-recommended resistor-network hardware solution recovers the HS and LP (low-power) signals from the incoming differential MIPI pairs; a schematic excerpt is shown below:
+
+![Schematic excerpt of the resistor-network D-PHY solution](https://i-blog.csdnimg.cn/blog_migrate/b76087882312338c5c3d90dc7dde8ba7.png)
 
 ## MIPI D-PHY Module
 There are countless online articles explaining the principles and concepts of the MIPI D-PHY, so they are not repeated here; the focus is on the FPGA implementation;
